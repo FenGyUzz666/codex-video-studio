@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<link rel="icon" href="data:,">
+<title>弧刻 · ARC 01</title>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="dial.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#eeeae1;font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:#1b1a18}
+#stage{width:1920px;height:1080px;overflow:hidden;position:relative;background:linear-gradient(112deg,#e3dfd5 0%,#faf8f2 47%,#d2cdc2 100%)}
+#stage>*{position:absolute}
+#warm{inset:0;background:linear-gradient(118deg,#d93b11,#ff5828 56%,#ff6f3d)}
+#shade{background:radial-gradient(closest-side,rgba(37,25,18,.34),rgba(56,39,30,.08) 67%,transparent);width:940px;height:102px;top:892px;left:845px}
+#product{width:1200px;height:1200px;left:700px;top:-82px}
+#logo{left:122px;top:92px;display:flex;gap:18px;align-items:center;font-size:40px;font-weight:700;letter-spacing:.04em}
+#mark{width:46px;height:46px;border:9px solid currentColor;border-right-color:transparent;border-radius:100%;transform:rotate(-45deg)}
+#mark:after{content:"";display:block;width:10px;height:10px;border-radius:100%;background:#fb4c20;transform:translate(22px,9px)}
+#name{top:392px;left:114px}
+#name h1{font:600 168px/.98 "Segoe UI",Arial,sans-serif;letter-spacing:-.065em}
+#name h1 span{font-weight:300}
+#name p{margin:36px 0 0 13px;font-size:44px;letter-spacing:.17em;font-weight:500}
+#detail{left:1185px;top:260px;width:680px;color:#201b18}
+#detail p{font-size:46px;font-weight:600;letter-spacing:.035em}
+#counter{display:flex;align-items:baseline;height:350px;gap:25px}
+#amt{font:500 327px/1 "Segoe UI",sans-serif;letter-spacing:-.078em;font-variant-numeric:tabular-nums;margin-left:-15px;width:346px}
+#unit{font-size:62px;font-weight:600}
+#ruler{width:590px;display:flex;align-items:end;justify-content:space-between}
+#ruler i{height:18px;width:3px;background:#271c18;opacity:.48}
+#ruler i:nth-child(5n+1){height:41px;opacity:1}
+#end{top:370px;left:120px}
+#end h2{font-weight:600;font-size:116px;line-height:1.26;letter-spacing:-.04em}
+#end h2 span{color:#ed491c}
+#sign{top:904px;left:126px;font:600 34px "Segoe UI",Arial,sans-serif;letter-spacing:.055em}
+.line{overflow:hidden;padding-bottom:8px}
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="main" data-width="1920" data-height="1080" data-fps="30" data-start="0" data-duration="10" data-expect-audio="true">
+  <div id="warm"></div>
+  <div id="shade"></div>
+  <div id="logo"><div id="mark"></div>弧刻</div>
+  <div id="name">
+    <div class="line"><h1>ARC <span>01</span></h1></div>
+    <p>桌面专注计时器</p>
+  </div>
+  <div id="detail">
+    <p>转动表圈，设定时间</p>
+    <div id="counter"><span id="amt">00</span><span id="unit">分钟</span></div>
+    <div id="ruler"></div>
+  </div>
+  <div id="end">
+    <div class="line"><h2>此刻，</h2></div>
+    <div class="line"><h2>只做一件事<span>。</span></h2></div>
+  </div>
+  <div id="sign">ARC 01</div>
+  <canvas id="product" width="1200" height="1200"></canvas>
+  <audio id="fx" src="dial.wav" data-start="0" data-duration="10" data-track-index="4" data-volume="1"></audio>
+</div>
+<script>
+const draw = window.createDial(THREE, document.querySelector('#product'));
+const ticks = document.querySelector('#ruler');
+const amount = document.querySelector('#amt');
+for (let i=0; i<=25; i++) ticks.appendChild(document.createElement('i'));
+function paint(time) {
+  const p = Math.min(1, Math.max(0,(time-3.3)/3.22));
+  const count = Math.round(25*p*p*(3-2*p));
+  amount.textContent = String(count).padStart(2,'0');
+  [...ticks.children].forEach((el,i) => { el.style.background = i<=count ? '#fff6e9' : '#271c18'; });
+  draw(time);
+}
+paint(0);
+window.addEventListener('hf-seek', e => paint(e.detail.time));
+const tl = gsap.timeline({paused:true});
+tl.fromTo('#product',{scale:1.4,x:-100,y:55},{scale:.87,x:0,y:0,duration:2.78,ease:'power3.out'},0)
+  .fromTo('#shade',{opacity:0,scaleX:.51},{opacity:1,scaleX:.87,duration:1.35,ease:'power2.out'},.15)
+  .fromTo('#name h1',{y:193},{y:0,duration:.85,ease:'power4.out'},.24)
+  .fromTo('#name p',{opacity:0,y:26},{opacity:1,y:0,duration:.64,ease:'power3.out'},.64)
+  .to(['#name','#logo'],{x:-110,opacity:0,duration:.37,ease:'power2.in'},2.71)
+  .to('#shade',{opacity:0,duration:.25},2.85)
+  .fromTo('#warm',{opacity:0},{opacity:1,duration:.45,ease:'power1.inOut'},2.94)
+  .to('#product',{x:-856,y:36,scale:1.32,duration:.92,ease:'power3.inOut'},2.78)
+  .to('#product',{x:-850,scale:1.22,duration:2.97,ease:'sine.out'},3.7)
+  .fromTo('#detail p,#counter,#ruler',{x:83,opacity:0},{x:0,opacity:1,duration:.52,stagger:.075,ease:'power3.out'},3.28)
+  .to('#detail',{x:113,opacity:0,duration:.32,ease:'power2.in'},6.55)
+  .to('#warm',{opacity:0,duration:.5,ease:'sine.inOut'},6.72)
+  .to('#product',{x:58,y:0,scale:.86,duration:1.1,ease:'power3.inOut'},6.67)
+  .to('#product',{scale:.81,y:-6,duration:2.23,ease:'sine.out'},7.77)
+  .to('#shade',{opacity:.91,x:55,duration:.6},7.2)
+  .to('#logo',{x:0,opacity:1,duration:.6,ease:'power3.out'},7.13)
+  .fromTo('#end h2',{y:161},{y:0,duration:.81,stagger:.19,ease:'power4.out'},7.21)
+  .fromTo('#sign',{opacity:0,y:15},{opacity:1,y:0,duration:.5,ease:'power2.out'},7.8);
+window.__timelines = window.__timelines || {};
+window.__timelines.main = tl;
+</script>
+</body>
+</html>

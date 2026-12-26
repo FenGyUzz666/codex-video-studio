@@ -1,0 +1,16 @@
+node_modules/
+work/
+exports/
+.studio/
+.hyperframes/
+.blender-mcp/
+.env*
+*.log
+*.blend*
+*.mp4
+*.wav
+*.mov
+*.webm
+__pycache__/
+.DS_Store
+Thumbs.db
